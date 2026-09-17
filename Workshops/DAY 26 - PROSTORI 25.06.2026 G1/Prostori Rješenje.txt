@@ -50,9 +50,11 @@ char* AlocirajTekst(const char* tekst) {
 //if (GenerisiSifru("Maid Ramic", 156) == "CW-MR-156/2026")
 //cout << "Sifra OK" << crt;
 
-string GenerisiSifru(string imePrezime, int redniBroj) {
+string GenerisiSifru(const char* imePrezime, int redniBroj) {
 
 	string sifra;
+
+	string ip = imePrezime;
 
 	// CW
 
@@ -61,7 +63,7 @@ string GenerisiSifru(string imePrezime, int redniBroj) {
 	// IN
 
 	char prvoSlovoImena = toupper(imePrezime[0]);
-	char prvoSlovoPrezimena = toupper(imePrezime[imePrezime.find(' ') + 1]);
+	char prvoSlovoPrezimena = toupper(imePrezime[ip.rfind(' ') + 1]);
 
 	sifra += prvoSlovoImena;
 	sifra += prvoSlovoPrezimena;
@@ -69,12 +71,20 @@ string GenerisiSifru(string imePrezime, int redniBroj) {
 
 	// BBB
 
-	if (redniBroj < 10)
-		sifra += "00";
-	else if (redniBroj < 100)
-		sifra += "0";
+	//if (redniBroj < 10)
+	//	sifra += "00";
+	//else if (redniBroj < 100)
+	//	sifra += "0";
 
-	sifra += to_string(redniBroj);
+	//sifra += to_string(redniBroj);
+
+	stringstream ss;
+
+	ss << setfill('0') << setw(3) << redniBroj;
+
+	sifra += ss.str();
+
+
 	sifra += "/";
 
 	// GGGG
@@ -96,7 +106,7 @@ string GenerisiSifru(string imePrezime, int redniBroj) {
 // CW-AM-015/2026
 bool ValidirajSifru(const string& sifra) {
 
-	regex pattern("(CW)[-][A-Z]{2}[-][0-9]{3}[/][0-9]{4}");
+	regex pattern("(CW-)[A-Z]{2}[-][0-9]{3}[/][0-9]{4}");
 
 	return regex_match(sifra, pattern);
 
@@ -121,7 +131,9 @@ class Kolekcija {
 	int* _trenutno;
 public:
 	Kolekcija() {
+
 		_trenutno = new int(0);
+
 	}
 
 	Kolekcija(const Kolekcija& obj) {
@@ -138,6 +150,7 @@ public:
 
 	Kolekcija& operator = (const Kolekcija& obj) {
 		if (this != &obj) {
+
 			delete _trenutno;
 
 			_trenutno = new int(*obj._trenutno);
@@ -170,13 +183,13 @@ public:
 	//Kolekcija<int, string, 20> prosireniTermini = termini.DodajNaPoziciju(2, 99, "Poseban termin");
 	//cout << prosireniTermini << crt;
 
-	Kolekcija DodajNaPoziciju(int lokacija, T1 el1, T2 el2) {
+	Kolekcija<int, string, 20> DodajNaPoziciju(int lokacija, T1 el1, T2 el2) {
 
 		if (lokacija < 0 || lokacija > *_trenutno) {
 			throw exception("Lokacija ne postoji");
 		}
 
-		Kolekcija prosireniInventar;
+		Kolekcija<int, string, 20> prosireniInventar;
 
 		for (int i = 0; i < *_trenutno; i++)
 		{
@@ -186,6 +199,11 @@ public:
 			prosireniInventar.Dodaj(_prvi[i], _drugi[i]);
 		}
 
+		if (lokacija == *_trenutno) {
+
+			prosireniInventar.Dodaj(el1, el2);
+
+		}
 
 		return prosireniInventar;
 	}
@@ -198,23 +216,26 @@ public:
 	//cout << "Uklonjeni elementi:" << crt << *uklonjeniTermini;
 	//cout << "Preostali elementi:" << crt << prosireniTermini;
 
-	Kolekcija* UkloniRaspon(int lokacijaOd, int brojElemenata) {
+	Kolekcija<int, string, 20>* UkloniRaspon(int lokacijaOd, int brojElemenata) {
 
-		if (lokacijaOd < 0 || lokacijaOd + brojElemenata > *_trenutno) {
+		if (lokacijaOd < 0 || lokacijaOd + brojElemenata >= *_trenutno) {
 			throw exception("Opseg nije ispravan");
 		}
 
-		Kolekcija* uklonjeniTermini = new Kolekcija();
+		Kolekcija<int, string, 20>* uklonjeniTermini = new Kolekcija<int, string, 20>();
 
-		Kolekcija preostaliTermini;
+		Kolekcija<int, string, 20> preostaliTermini;
 
 		for (int i = 0; i < *_trenutno; i++)
 		{
 			if (i >= lokacijaOd && i < lokacijaOd + brojElemenata) {
+
 				uklonjeniTermini->Dodaj(_prvi[i], _drugi[i]);
+
 			}
-			else
+			else {
 				preostaliTermini.Dodaj(_prvi[i], _drugi[i]);
+			}
 		}
 
 		*this = preostaliTermini;
@@ -230,25 +251,19 @@ public:
 		_trenutno = nullptr;
 	}
 
-	// 1. OPCIJA
-
-	//int GetTrenutno() const { return *_trenutno; }
-	//T1& GetPrvi(int indeks)  { return _prvi[indeks]; }
-	//T2& GetDrugi(int indeks)   { return _drugi[indeks]; }
-	//T1& operator[](int indeks)  { return _prvi[indeks]; }
-
-	//friend ostream& operator<<(ostream& COUT, Kolekcija& obj) {
-	//	for (int i = 0; i < obj.GetTrenutno(); i++)
-	//		COUT << obj.GetPrvi(i) << " " << obj.GetDrugi(i) << endl;
-	//	return COUT;
-	//}
-
-	// 2. OPCIJA
 
 	int GetTrenutno() const { return *_trenutno; }
+	int GetTrenutno() { return *_trenutno; }
+
+	T1& GetPrvi(int indeks) { return _prvi[indeks]; }
+	T2& GetDrugi(int indeks) { return _drugi[indeks]; }
+	T1& operator[](int indeks) { return _prvi[indeks]; }
+
 	T1 GetPrvi(int indeks) const { return _prvi[indeks]; }
 	T2 GetDrugi(int indeks) const { return _drugi[indeks]; }
 	T1 operator[](int indeks) const { return _prvi[indeks]; }
+
+
 
 	friend ostream& operator<<(ostream& COUT, const Kolekcija& obj) {
 		for (int i = 0; i < obj.GetTrenutno(); i++)
@@ -293,8 +308,7 @@ public:
 	}
 
 	bool operator==(const DatumVrijeme& obj) const {
-		return *_godina == *obj._godina && *_mjesec == *obj._mjesec && *_dan == *obj._dan
-			&& *_sati == *obj._sati && *_minute == *obj._minute;
+		return *_godina == *obj._godina && *_mjesec == *obj._mjesec && *_dan == *obj._dan && *_sati == *obj._sati && *_minute == *obj._minute;
 	}
 
 	bool IstiDan(const DatumVrijeme& obj) const {
@@ -316,7 +330,7 @@ public:
 
 
 	friend ostream& operator<<(ostream& COUT, const DatumVrijeme& obj) {
-		COUT << setw(2) << setfill('0') << *obj._dan << "." << setw(2) << setfill('0') << *obj._mjesec << "." << *obj._godina << " " << setw(2) << setfill('0') << *obj._sati << ":" << setw(2) << setfill('0') << *obj._minute;
+		COUT << setfill('0') << setw(2) << *obj._dan << "." << setw(2) << *obj._mjesec << "." << *obj._godina << " " << setw(2) << *obj._sati << ":" << setw(2) << *obj._minute;
 		return COUT;
 	}
 };
@@ -374,15 +388,16 @@ public:
 
 	bool ImaKonfliktSa(Rezervacija drugaRezervacija) {
 
+
 		if (!_pocetak.IstiDan(drugaRezervacija._pocetak)) {
 			return false;
 		}
 
-		int pocetak1 = _pocetak.MinuteOdPocetkaDana();
-		int kraj1 = pocetak1 + _trajanjeMinuta;
+		int pocetak1 = _pocetak.MinuteOdPocetkaDana(); // salaA 9:00 -> 540
+		int kraj1 = pocetak1 + _trajanjeMinuta;        // 540 + 60 = 600
 
-		int pocetak2 = drugaRezervacija._pocetak.MinuteOdPocetkaDana();
-		int kraj2 = pocetak2 + drugaRezervacija._trajanjeMinuta;
+		int pocetak2 = drugaRezervacija._pocetak.MinuteOdPocetkaDana(); // studio1 9:30 -> 570 
+		int kraj2 = pocetak2 + drugaRezervacija._trajanjeMinuta;        // 570 + 90 = 660
 
 		// primjer 1: salaA (9:00, 60 min) i studio1 (9:30, 90 min)
 		// pocetak1 = 540, kraj1 = 600
@@ -398,7 +413,7 @@ public:
 
 		//salaA:       |==========|          540 -------- 600  (9:00 - 10:00)
 		//studio1:          |==============| 570 -------- 660  (9:30 - 11:00)
-		//                  ^^^^^^^^^^
+		//                  ^^^^^^^
 		//                  imaju overlap
 
 		// primjer 2
@@ -481,25 +496,32 @@ public:
 
 
 		for (int i = 0; i < _rezervacije.size(); i++) {
+
 			if (rezervacija.ImaKonfliktSa(_rezervacije[i])) {
+
 				return false;
+
 			}
 		}
 
 		int dailyLimitMins = 0;
 
 		for (int i = 0; i < _rezervacije.size(); i++) {
+
 			if (rezervacija.GetPocetak().IstiDan(_rezervacije[i].GetPocetak())) {
 
 				dailyLimitMins += _rezervacije[i].GetTrajanjeMinuta(); // +60 , +60 .. 120 
 
 			}
+
 		}
 
 		dailyLimitMins += rezervacija.GetTrajanjeMinuta(); // 120 + 400 = 520
 
 		if (dailyLimitMins > 480) {
+
 			return false;
+
 		}
 
 		_rezervacije.push_back(rezervacija);
@@ -554,7 +576,7 @@ public:
 		return *this;
 	}
 
-	bool operator == (const CentarZaRad& obj) {
+	bool operator == (const CentarZaRad& obj) const {
 
 		return strcmp(_naziv, obj._naziv) == 0;
 
@@ -567,6 +589,7 @@ public:
 			if (korisnik == _korisnici[i]) {
 
 				throw exception("Korisnik je vec dio centra za rad");
+
 			}
 		}
 
@@ -645,8 +668,10 @@ public:
 			}
 
 
-			if (brojMinutaPoTipuProstorije >= 1) {
+			if (brojMinutaPoTipuProstorije > 0) {
+
 				koristenjeSala.Dodaj(_korisnici[i], brojMinutaPoTipuProstorije);
+
 			}
 
 
@@ -814,9 +839,9 @@ int main() {
 
 	cout << termini << crt;
 
-	//DodajNaPoziciju dodaje novi par na lokaciju definisanu prvim parametrom, pomjera postojece
-	//elemente udesno i vraca trenutno stanje kolekcije. u slucaju popunjene kolekcije ili
-	//neispravne lokacije potrebno je baciti izuzetak.
+	/*DodajNaPoziciju dodaje novi par na lokaciju definisanu prvim parametrom, pomjera postojece
+	elemente udesno i vraca trenutno stanje kolekcije. u slucaju popunjene kolekcije ili
+	neispravne lokacije potrebno je baciti izuzetak.*/
 
 	Kolekcija<int, string, 20> prosireniTermini = termini.DodajNaPoziciju(2, 99, "Poseban termin");
 	cout << prosireniTermini << crt;
@@ -839,6 +864,11 @@ int main() {
 
 	DatumVrijeme vrijeme1(10, 9, 2026, 9, 0), vrijeme2(10, 9, 2026, 9, 30), vrijeme3(10, 9, 2026, 10, 0), vrijeme4(10, 9, 2026, 12, 0);
 
+	cout << vrijeme1 << endl;
+	cout << vrijeme2 << endl;
+	cout << vrijeme3 << endl;
+	cout << vrijeme4 << endl;
+
 	Rezervacija salaA("SALA-A", SALA, vrijeme1, 60);
 	Rezervacija studio1("STUDIO-1", STUDIO, vrijeme2, 90);
 	Rezervacija radnoMjesto("RM-12", RADNO_MJESTO, vrijeme3, 60);
@@ -858,9 +888,9 @@ int main() {
 
 	Korisnik amina("Amina Buric"), goran("Goran Skondric"), berun("Berun Agic");
 
-	////DodajRezervaciju dodaje rezervaciju korisniku ako se ona ne preklapa sa nekom od ranije
-	////dodanih rezervacija i ako ukupno trajanje svih rezervacija korisnika u jednom danu ne
-	////prelazi 480 minuta. metoda vraca true ako je rezervacija dodana, u suprotnom vraca false.
+	//DodajRezervaciju dodaje rezervaciju korisniku ako se ona ne preklapa sa nekom od ranije
+	//dodanih rezervacija i ako ukupno trajanje svih rezervacija korisnika u jednom danu ne
+	//prelazi 480 minuta. metoda vraca true ako je rezervacija dodana, u suprotnom vraca false.
 	if (amina.DodajRezervaciju(salaA))
 		cout << "Rezervacija dodana" << crt;
 	if (!amina.DodajRezervaciju(studio1))
@@ -895,12 +925,11 @@ int main() {
 		cout << "Rezervacija registrovana" << crt;
 
 
-	cout << radniKutak << endl;
-	cout << poslovnaZona << endl;
 
 	//AktivniKorisnici vraca pokazivace na korisnike koji imaju najmanje onoliko rezervacija
 	//koliko je definisano vrijednoscu proslijedjenog parametra.
 	vector<Korisnik*> aktivni = radniKutak.AktivniKorisnici(1);
+
 	for (auto korisnik : aktivni)
 		cout << korisnik->GetImePrezime() << " ima " << korisnik->GetRezervacije().size() << " rezervacija" << crt;
 
@@ -911,33 +940,38 @@ int main() {
 	for (int i = 0; i < koristenjeSala.GetTrenutno(); i++)
 		cout << koristenjeSala.GetPrvi(i).GetImePrezime() << " -> " << koristenjeSala.GetDrugi(i) << " minuta" << crt;
 
-	//vector<CentarZaRad> centri;
-	//centri.push_back(radniKutak);
-	//centri.push_back(poslovnaZona);
+	vector<CentarZaRad> centri;
+	centri.push_back(radniKutak);
+	centri.push_back(poslovnaZona);
 
-	///*
-	//Funkcija UcitajPodatke ucitava podatke o centrima za rad i njihovim korisnicima iz
-	//datoteke cije ime se prosljedjuje kao prvi parametar. Svaka linija je zapisana u formatu:
+	/*
+	Funkcija UcitajPodatke ucitava podatke o centrima za rad i njihovim korisnicima iz
+	datoteke cije ime se prosljedjuje kao prvi parametar. Svaka linija je zapisana u formatu:
 
-	//	naziv centra|ime i prezime korisnika
+		naziv centra|ime i prezime korisnika
 
-	//Za svaki ispravan red potrebno je:
-	//	- pronaci postojeci ili kreirati novi centar za rad,
-	//	- kreirati i dodati korisnika u odgovarajuci centar,
-	//	- onemoguciti dupliranje centara i korisnika unutar istog centra.
+	Za svaki ispravan red potrebno je:
+		- pronaci postojeci ili kreirati novi centar za rad,
+		- kreirati i dodati korisnika u odgovarajuci centar,
+		- onemoguciti dupliranje centara i korisnika unutar istog centra.
 
-	//Funkcija vraca true ako je ucitan najmanje jedan novi podatak, a false ako datoteka ne
-	//postoji ili nije ucitan nijedan novi podatak.
+	Funkcija vraca true ako je ucitan najmanje jedan novi podatak, a false ako datoteka ne
+	postoji ili nije ucitan nijedan novi podatak.
 
-	//Primjer sadrzaja datoteke:
-	//	Radni kutak|Emina Junuz
-	//	Radni kutak|Jasmin Azemovic
-	//	Poslovna zona|Zanin Vejzovic
-	//*/
-	//if (UcitajPodatke("korisnici.txt", centri))
-	//	cout << "Ucitavanje uspjesno" << crt;
-	//for (auto& centar : centri)
-	//	cout << centar.GetNaziv() << " sa " << centar.GetKorisnici().size() << " korisnika" << crt;
+	Primjer sadrzaja datoteke:
+		Radni kutak|Emina Junuz
+		Radni kutak|Jasmin Azemovic
+		Poslovna zona|Zanin Vejzovic
+	*/
+
+	if (UcitajPodatke("korisnici.txt", centri))
+		cout << "Ucitavanje uspjesno" << crt;
+	for (auto& centar : centri)
+		cout << centar.GetNaziv() << " sa " << centar.GetKorisnici().size() << " korisnika" << crt;
+
+
+	cout << radniKutak << endl;
+	cout << poslovnaZona << endl;
 
 	cin.get();
 	return 0;

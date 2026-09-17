@@ -168,9 +168,9 @@ public:
 	//KolekcijaParova<int, string, 20> prosirenaLista = listaProizvoda.DodajNaPoziciju(1, 99, "Proizvod_99");
 
 
-	KolekcijaParova DodajNaPoziciju(int lokacija, T1 el1, T2 el2) {
+	KolekcijaParova<int, string, 20> DodajNaPoziciju(int lokacija, T1 el1, T2 el2) {
 
-		KolekcijaParova prosirenaLista;
+		KolekcijaParova<int, string, 20> prosirenaLista;
 
 		for (int i = 0; i < _trenutno; i++)
 		{
@@ -184,6 +184,13 @@ public:
 			prosirenaLista.Dodaj(*_prvi[i], *_drugi[i]);
 		}
 
+		if (lokacija == _trenutno) {
+
+			prosirenaLista.Dodaj(el1, el2);
+
+		}
+
+
 
 		return prosirenaLista;
 	}
@@ -191,7 +198,7 @@ public:
 	// (pocevsi od lokacije 2 ukloni 3 elementa), a vraca pokazivac na kolekciju parova s uklonjenim elementima
 	//KolekcijaParova<int, string, 20>* uklonjeniProizvodi = prosirenaLista.UkloniRaspon(2, 3);
 
-	KolekcijaParova* UkloniRaspon(int lokacijaOd, int brojElementa) {
+	KolekcijaParova<int, string, 20>* UkloniRaspon(int lokacijaOd, int brojElementa) {
 
 		if (lokacijaOd < 0 || lokacijaOd + brojElementa >= _trenutno) {
 
@@ -200,10 +207,10 @@ public:
 		}
 
 
-		KolekcijaParova* uklonjeniProizvodi = new KolekcijaParova();
+		KolekcijaParova<int, string, 20>* uklonjeniProizvodi = new KolekcijaParova<int, string, 20>();
 
 
-		KolekcijaParova preostaliProzivodi;
+		KolekcijaParova<int, string, 20> preostaliProzivodi;
 
 		for (int i = 0; i < _trenutno; i++)
 		{
@@ -298,6 +305,7 @@ public:
 	//05.10.2025 09:30:00
 
 	friend ostream& operator << (ostream& COUT, const DatumVrijeme& obj) {
+
 		COUT << setfill('0') << setw(2) << *obj._dan << "." << setw(2) << *obj._mjesec << "." << *obj._godina << " " << setw(2) << *obj._sati << ":" << setw(2) << *obj._minute << ":" << setw(2) << *obj._sekunde;
 
 		return COUT;
@@ -387,9 +395,11 @@ public:
 	virtual ~Transakcija() {
 
 
+
 	} // 3. RAZLIKA
 
-	virtual string Info() const = 0; // 2. RAZLIKA
+
+	virtual string Info() const = 0; // 2. RAZLIKA - pure virt. func. -> tvoja klasa postaje apstraktna klasa
 
 	const DatumVrijeme& GetVrijemeRealizacije() const {
 		return
@@ -410,6 +420,8 @@ public:
 
 	Kupovina(DatumVrijeme vrijemeRealizacije) : Transakcija(vrijemeRealizacije, 0) { // 2. KORAK
 
+		//_vrijemeRealizacije = vrijemeRealizacije;
+		//_iznos = 0;
 
 	}
 
@@ -445,11 +457,6 @@ public:
 
 	}
 
-	bool operator == (const Kupovina& obj) const {
-
-		return _kupljeniProizvodi == obj._kupljeniProizvodi;
-
-	}
 
 
 
@@ -540,12 +547,6 @@ public:
 		return COUT;
 	}
 
-	bool operator == (const Povrat& obj)const {
-
-		return _vraceniProizvodi == obj._vraceniProizvodi;
-
-	}
-
 };
 
 class Kupac {
@@ -557,11 +558,11 @@ class Kupac {
 
 	// 1. ISPIS -> Info()
 
-	// 2. DODAVANJE -> new Kupovina/Povrat
+	// 2. DODAVANJE -> new Kupovina
 
-	// 3. PRISTUP -> dynamic_cast
+	// 3. PRISTUP -> dynamic cast
 
-	// 4. KOPIRANJE -> dynamic_cast
+	// 4. KOPIRANJE -> dynamic cast
 
 public:
 	Kupac(const char* imePrezime) {
@@ -583,9 +584,11 @@ public:
 		{
 
 
+
 			Kupovina* castedKupovina = dynamic_cast<Kupovina*>(obj._transakcije[i]); // nullptr
 
 			Povrat* castedPovrat = dynamic_cast<Povrat*>(obj._transakcije[i]);
+
 
 			if (castedKupovina) {
 
@@ -673,10 +676,9 @@ public:
 
 
 
+			// 3. PRISTUP -> dynamic cast
 
-			// 3. PRISTUP
-
-			// Transakcija* -> Kupovina*
+			// Transakcija* -> Kupovina* / Povrat .. 
 
 			Kupovina* castedKupovina = dynamic_cast<Kupovina*>(_transakcije[i]);
 
@@ -874,9 +876,9 @@ public:
 
 	}
 
-	////vraca listu svih kupaca iz prodavnice koji su imali najmanje jednu transakciju u proslijedjenoj kategoriji,
-	////te koliko su ukupno potrosili na proizvode iz te kategorije (ukupna potrosnja za kategoriju se
-	//// izracunava: kupovina - povrat)
+	//vraca listu svih kupaca iz prodavnice koji su imali najmanje jednu transakciju u proslijedjenoj kategoriji,
+	//te koliko su ukupno potrosili na proizvode iz te kategorije (ukupna potrosnja za kategoriju se
+	// izracunava: kupovina - povrat)
 
 	//KolekcijaParova<Kupac, int, 50> potrosnja = tehnika.PotrosnjaPoKategoriji(ELEKTRONIKA);
 
@@ -930,6 +932,8 @@ public:
 						if (castedPovrat->GetProizvodi()[k].GetKategorija() == kategorija) {
 
 							ukupnaPotrosnja -= castedPovrat->GetProizvodi()[k].GetCijena();
+
+							imaTransakciju = true;
 
 						}
 
@@ -1087,30 +1091,30 @@ int main() {
 	cout << prosirenaLista << crt;
 
 
-	// UkloniRaspon - od lokacije definisane prvim parametrom uklanja broj elemenata definisanih drugi parametrom
-	// (pocevsi od lokacije 2 ukloni 3 elementa), a vraca pokazivac na kolekciju parova s uklonjenim elementima
+	 /*UkloniRaspon - od lokacije definisane prvim parametrom uklanja broj elemenata definisanih drugi parametrom
+	 (pocevsi od lokacije 2 ukloni 3 elementa), a vraca pokazivac na kolekciju parova s uklonjenim elementima*/
 
 	KolekcijaParova<int, string, 20>* uklonjeniProizvodi = prosirenaLista.UkloniRaspon(2, 3);
 	cout << "Uklonjeni:\n" << *uklonjeniProizvodi << crt;
 
-	///*
-	//Uklonjeni:
-	//1 Proizvod_1
-	//2 Proizvod_2
-	//3 Proizvod_3
-	//*/
+	/*
+	Uklonjeni:
+	1 Proizvod_1
+	2 Proizvod_2
+	3 Proizvod_3
+	*/
 	cout << "Preostali:\n" << prosirenaLista << crt;
-	///*
-	//Preostali:
-	//0 Proizvod_0
-	//99 Proizvod_99
-	//4 Proizvod_4
-	//5 Proizvod_5
-	//6 Proizvod_6
-	//7 Proizvod_7
-	//8 Proizvod_8
-	//9 Proizvod_9
-	//*/
+	/*
+	Preostali:
+	0 Proizvod_0
+	99 Proizvod_99
+	4 Proizvod_4
+	5 Proizvod_5
+	6 Proizvod_6
+	7 Proizvod_7
+	8 Proizvod_8
+	9 Proizvod_9
+	*/
 
 	*uklonjeniProizvodi = prosirenaLista;
 
@@ -1119,7 +1123,7 @@ int main() {
 	try
 	{
 		//baciti izuzetak u slucaju nepostojeceg opsega
-		listaProizvoda.UkloniRaspon(3, 10); // izuzetak - neispravan opseg
+		//listaProizvoda.UkloniRaspon(3, 10); // izuzetak - neispravan opseg
 
 	}
 	catch (exception& e) {
@@ -1143,14 +1147,12 @@ int main() {
 	cout << laptop << endl;
 
 
-
 	Kupovina kupovina1(vrijeme1), kupovinaDuplikatVremena(vrijeme1),
 		kupovina2(vrijeme2), kupovinaSlusalice(vrijeme2),
 		kupovinaDuplikatProizvoda(vrijeme3);
 
 
-
-	//dodaje proizvod u listu kupljenih proizvoda i azurira iznos kupovine
+	////dodaje proizvod u listu kupljenih proizvoda i azurira iznos kupovine
 
 	kupovina1.DodajProizvod(telefon);
 	kupovina2.DodajProizvod(knjiga);
@@ -1158,6 +1160,7 @@ int main() {
 	////format povratne vrijednosti info metode
 	cout << kupovina1.Info() << endl; //05.10.2025 09:30:00 KUPLJENO 1 PROIZVODA U UKUPNOM IZNOSU OD 1500KM
 	cout << kupovina2.Info() << endl; //05.10.2025 09:30:00 KUPLJENO 1 PROIZVODA U UKUPNOM IZNOSU OD 1500KM
+
 
 	Kupac amina("Amina Buric"), goran("Goran Skondric"), berun("Berun Agic");
 	// DodajTransakciju - oneomguciti dupliranje transakcija sa istim vremenom, kod kupovine onemoguciti
@@ -1188,9 +1191,10 @@ int main() {
 	if (amina.DodajTransakciju(povratKnjige))
 		cout << "Povrat uspjesno izvrsen\n";
 
-
+	Kupac aminaKopija = amina;
 
 	cout << amina << endl;
+	cout << aminaKopija << endl;
 
 	Prodavnica tehnika("Tehnika"), knjizara("Knjizara");
 
@@ -1253,8 +1257,8 @@ int main() {
 		cout << prodavnica.GetNaziv() << " sa " << prodavnica.GetKupci().size() << " kupaca" << crt;
 
 
-	//vraca listu svih kupaca iz prodavnice koji su imali najmanje jednu transakciju u proslijedjenoj kategoriji,
-	//te koliko su ukupno potrosili na proizvode iz te kategorije (ukupna potrosnja za kategoriju se
+	// vraca listu svih kupaca iz prodavnice koji su imali najmanje jednu transakciju u proslijedjenoj kategoriji,
+	// te koliko su ukupno potrosili na proizvode iz te kategorije (ukupna potrosnja za kategoriju se
 	// izracunava: kupovina - povrat)
 
 	KolekcijaParova<Kupac, int, 50> potrosnja = tehnika.PotrosnjaPoKategoriji(ELEKTRONIKA);
