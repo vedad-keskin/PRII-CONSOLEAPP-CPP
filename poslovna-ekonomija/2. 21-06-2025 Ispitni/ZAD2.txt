@@ -28,7 +28,6 @@ public:
 
 
 class Proizvod {
-private: // ne mora se pisati jer je po defaultu ako nema nista private
 	char* _naziv;
 	float _cijena;
 	int* _kolicina;
