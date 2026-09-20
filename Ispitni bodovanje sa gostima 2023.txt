@@ -18,12 +18,3 @@ DESTRUKTOR, DEALOKACIJA I USPJESNO IZVRSENJE MAIN-A -> 7
 
 --------------
 
--- ONAJ DRUGI NOVI
-
-TOERIJA -> 4  --> 0 
-KOLEKCIJA -> 7  --> 3
-KUPOVINA -> 12  --> 10
-THREADING -> 4  --> 1
-FAJL -> 4       --> 0
-DESTR -> 7      --> 
-
